@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRelationship(rel) {
+      return rel in ['valentine', 'girlfriend', 'boyfriend', 'bestie', 'husband', 'wife', 'custom'];
+    }
+
+    function isValidTheme(theme) {
+      return theme in ['kawaii', 'midnight', 'retro', 'minimal', 'bestie', 'crystal3d', 'sunset3d', 'arcade3d'];
+    }
+
+    function isValidProposalData(data, cardId) {
+      return data.keys().hasAll([
+          'cardId', 'ownerId', 'recipientName', 'senderName',
+          'relationship', 'question', 'theme', 'shareUrl', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'cardId', 'ownerId', 'recipientName', 'senderName',
+          'relationship', 'question', 'theme', 'shareUrl', 'createdAt'
+        ])
+        && data.cardId == cardId
+        && isValidId(data.cardId)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.recipientName is string && data.recipientName.size() <= 60
+        && data.senderName is string && data.senderName.size() <= 60
+        && data.relationship is string && isValidRelationship(data.relationship)
+        && data.question is string && data.question.size() >= 1 && data.question.size() <= 120
+        && data.theme is string && isValidTheme(data.theme)
+        && data.shareUrl is string && data.shareUrl.size() >= 1 && data.shareUrl.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReplyData(data, cardId) {
+      return data.keys().hasAll([
+          'cardId', 'answer', 'dodgeCount', 'confirmationRounds', 'repliedAt'
+        ])
+        && data.keys().hasOnly([
+          'cardId', 'answer', 'dodgeCount', 'confirmationRounds', 'repliedAt'
+        ])
+        && data.cardId == cardId
+        && isValidId(data.cardId)
+        && data.answer == 'yes'
+        && data.dodgeCount is int && data.dodgeCount >= 0 && data.dodgeCount <= 500
+        && data.confirmationRounds is int && data.confirmationRounds >= 0 && data.confirmationRounds <= 50
+        && data.repliedAt is timestamp;
+    }
+
+    function isParentProposalOwner(cardId) {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/proposals/$(cardId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Creator-Owned Proposal Cards ---
+    match /proposals/{cardId} {
+      allow get: if isSignedIn()
+        && isValidId(cardId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(cardId)
+        && isValidProposalData(incoming(), cardId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(cardId)
+        && isValidProposalData(incoming(), cardId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().cardId == existing().cardId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recipientName', 'senderName', 'relationship', 'question', 'theme', 'shareUrl'
+        ]);
+
+      allow delete: if isSignedIn()
+        && isValidId(cardId)
+        && existing().ownerId == request.auth.uid;
+
+      // --- Recipient Replies Subcollection ---
+      match /replies/{replyId} {
+        allow get: if isSignedIn()
+          && isValidId(cardId)
+          && isValidId(replyId)
+          && isParentProposalOwner(cardId);
+
+        allow list: if isParentProposalOwner(cardId);
+
+        // Recipients opening a shared URL do not sign in, so reply creation checks
+        // strict schema, value bounds, server timestamp, and parent existence first.
+        allow create: if isValidId(cardId)
+          && isValidId(replyId)
+          && isValidReplyData(incoming(), cardId)
+          && incoming().repliedAt == request.time
+          && exists(/databases/$(database)/documents/proposals/$(cardId));
+
+        allow update: if false;
+
+        allow delete: if isSignedIn()
+          && isValidId(cardId)
+          && isValidId(replyId)
+          && isParentProposalOwner(cardId);
+      }
+    }
+  }
+}

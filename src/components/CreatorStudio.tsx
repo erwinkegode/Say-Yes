@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { User } from 'firebase/auth';
 import {
   Check,
   Copy,
@@ -7,23 +8,35 @@ import {
   Maximize2,
   Play,
   Square,
+  LogIn,
 } from 'lucide-react';
 import {
-  BESTIE_NO_PHRASES,
   CELEBRATE_MEDIA_PRESETS,
-  DEFAULT_NO_PHRASES,
+  CLASSIC_THEME_LIST,
   MUSIC_OPTIONS,
   QUESTION_MEDIA_PRESETS,
   RELATIONSHIP_PRESETS,
-  THEME_LIST,
+  THREE_D_THEME_LIST,
 } from '../data/presets';
 import { isSynthTrack, sharedSynth } from '../lib/audioSynth';
+import {
+  generateSafeId,
+  ProposalReplyRecord,
+  saveTrackedProposal,
+  TrackedProposalRecord,
+} from '../lib/proposalStore';
 import { downloadStandaloneHtml } from '../lib/standaloneExporter';
-import { buildShareUrl, isSafeHttpUrl, isSafeMediaUrl, parseMusicEmbedUrl } from '../lib/urlCodec';
+import {
+  buildShareUrl,
+  isSafeHttpUrl,
+  isSafeMediaUrl,
+  parseMusicEmbedUrl,
+} from '../lib/urlCodec';
 import { MusicSource, ProposalConfig, RelationshipId } from '../types/proposal';
 import { ProposalCard } from './ProposalCard';
+import { RepliesPanel } from './RepliesPanel';
 
-export type EditorTab = 'details' | 'theme' | 'media' | 'music' | 'share';
+export type EditorTab = 'details' | 'theme' | 'media' | 'music' | 'share' | 'replies';
 
 interface CreatorStudioProps {
   config: ProposalConfig;
@@ -31,15 +44,16 @@ interface CreatorStudioProps {
   onPreviewFullscreen: () => void;
   onOpenRecipientMode: () => void;
   onNotify: (message: string) => void;
+  user: User | null;
+  authReady: boolean;
+  proposals: TrackedProposalRecord[];
+  repliesByCard: Record<string, ProposalReplyRecord[]>;
+  totalReplies: number;
+  notificationsPerm: NotificationPermission | 'unsupported';
+  onSignIn: () => Promise<void>;
+  onSignOut: () => Promise<void>;
+  onEnableNotifications: () => Promise<void>;
 }
-
-const TABS: Array<{ id: EditorTab; label: string }> = [
-  { id: 'details', label: 'Details' },
-  { id: 'theme', label: 'Theme' },
-  { id: 'media', label: 'GIFs' },
-  { id: 'music', label: 'Music' },
-  { id: 'share', label: 'Share' },
-];
 
 export function CreatorStudio({
   config,
@@ -47,10 +61,20 @@ export function CreatorStudio({
   onPreviewFullscreen,
   onOpenRecipientMode,
   onNotify,
+  user,
+  authReady,
+  proposals,
+  repliesByCard,
+  totalReplies,
+  notificationsPerm,
+  onSignIn,
+  onSignOut,
+  onEnableNotifications,
 }: CreatorStudioProps) {
   const [activeTab, setActiveTab] = useState<EditorTab>('details');
   const [previewingTrack, setPreviewingTrack] = useState<MusicSource | null>(null);
   const [copied, setCopied] = useState(false);
+  const [savingTracked, setSavingTracked] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const shareUrl = buildShareUrl(config);
@@ -61,10 +85,23 @@ export function CreatorStudio({
     };
   }, []);
 
+  const tabs: Array<{ id: EditorTab; label: string }> = [
+    { id: 'details', label: 'Details' },
+    { id: 'theme', label: 'Theme' },
+    { id: 'media', label: 'GIFs' },
+    { id: 'music', label: 'Music' },
+    { id: 'share', label: 'Share' },
+    {
+      id: 'replies',
+      label: totalReplies > 0 ? `Replies (${totalReplies})` : 'Replies',
+    },
+  ];
+
   const updateField = <K extends keyof ProposalConfig>(key: K, value: ProposalConfig[K]) => {
     onChange({ ...config, [key]: value });
   };
 
+  // Only update occasion copy — strictly preserve theme, song, GIFs, names, and custom No phrases!
   const applyRelationshipPreset = (relId: RelationshipId) => {
     const preset = RELATIONSHIP_PRESETS.find((r) => r.id === relId);
     if (!preset) return;
@@ -74,20 +111,29 @@ export function CreatorStudio({
       question: preset.question,
       celebrationTitle: preset.celebrationTitle,
       celebrationNote: preset.celebrationNote,
+    });
+  };
+
+  // Optional explicit button if the user actually wants the suggested vibe & music
+  const applySuggestedVibe = () => {
+    const preset = RELATIONSHIP_PRESETS.find((r) => r.id === config.relationship);
+    if (!preset) return;
+    onChange({
+      ...config,
       theme: preset.suggestedTheme,
       questionGif: preset.suggestedQuestionMedia,
       celebrationGif: preset.suggestedCelebrateMedia,
       musicType: preset.suggestedMusic,
-      noPhrases: preset.id === 'bestie' ? BESTIE_NO_PHRASES : DEFAULT_NO_PHRASES,
     });
+    onNotify(`Applied suggested vibe for ${preset.label}.`);
   };
 
-  const handleCopyLink = async () => {
+  const copyText = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(text);
     } catch {
       const temp = document.createElement('textarea');
-      temp.value = shareUrl;
+      temp.value = text;
       temp.style.position = 'fixed';
       temp.style.opacity = '0';
       document.body.appendChild(temp);
@@ -96,6 +142,33 @@ export function CreatorStudio({
       document.execCommand('copy');
       document.body.removeChild(temp);
     }
+  };
+
+  const handleCopyLink = async () => {
+    if (user) {
+      setSavingTracked(true);
+      try {
+        const nextCardId = config.cardId || generateSafeId('sy');
+        const isExisting = proposals.some((p) => p.cardId === nextCardId);
+        const nextConfig: ProposalConfig = { ...config, cardId: nextCardId };
+        const trackedUrl = buildShareUrl(nextConfig);
+        await saveTrackedProposal(nextConfig, nextCardId, trackedUrl, isExisting);
+        if (config.cardId !== nextCardId) {
+          onChange(nextConfig);
+        }
+        await copyText(trackedUrl);
+        setCopied(true);
+        onNotify('Tracked link saved and copied. You will be notified when they reply.');
+        window.setTimeout(() => setCopied(false), 2400);
+        return;
+      } catch {
+        onNotify('Could not save tracked link — copied standard link instead.');
+      } finally {
+        setSavingTracked(false);
+      }
+    }
+
+    await copyText(shareUrl);
     setCopied(true);
     onNotify('Shareable link copied to clipboard.');
     window.setTimeout(() => setCopied(false), 2200);
@@ -143,7 +216,6 @@ export function CreatorStudio({
       {/* Strict 3-zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-[#FCF8F9]/92 backdrop-blur-md border-b border-[#EDE2E6]">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line brand wordmark */}
           <a
             href="#top"
             onClick={(e) => {
@@ -155,19 +227,18 @@ export function CreatorStudio({
             SayYes Studio
           </a>
 
-          {/* Zone 2: Clean single-line text nav links */}
           <nav
             aria-label="Editor sections"
             className="hidden md:flex items-center gap-6 text-sm font-medium text-[#6B545D]"
           >
-            {TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                  className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tabular-nums ${
                     active
                       ? 'text-[#B8325C] border-[#D94673]'
                       : 'border-transparent hover:text-[#2A1820]'
@@ -179,12 +250,12 @@ export function CreatorStudio({
             })}
           </nav>
 
-          {/* Zone 3: Single primary CTA */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full bg-[#D94673] hover:bg-[#BF3560] text-white text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94673] focus-visible:ring-offset-2"
+              disabled={savingTracked}
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full bg-[#D94673] hover:bg-[#BF3560] text-white text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94673] focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {copied ? (
                 <>
@@ -194,24 +265,24 @@ export function CreatorStudio({
               ) : (
                 <>
                   <Copy className="w-4 h-4" aria-hidden="true" />
-                  Copy Link
+                  {savingTracked ? 'Saving...' : 'Copy Link'}
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Mobile section tabs */}
+        {/* Mobile tabs */}
         <div className="md:hidden border-t border-[#F1E6EA] px-4 overflow-x-auto">
           <div className="flex items-center gap-5 min-w-max h-11">
-            {TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`text-sm font-medium whitespace-nowrap shrink-0 py-2 border-b-2 transition-colors ${
+                  className={`text-sm font-medium whitespace-nowrap shrink-0 py-2 border-b-2 transition-colors tabular-nums ${
                     active
                       ? 'text-[#B8325C] border-[#D94673]'
                       : 'text-[#6B545D] border-transparent'
@@ -239,15 +310,24 @@ export function CreatorStudio({
                   Craft your question
                 </h2>
                 <p className="mt-1 text-sm text-[#705A63]">
-                  Pick a preset or personalize every word before sharing your link.
+                  Switching occasions only updates the suggested wording — your theme, music,
+                  and GIFs stay untouched.
                 </p>
               </div>
 
-              {/* Relationship Presets */}
-              <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#5E4750]">
-                  Occasion preset
-                </label>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-[#5E4750]">
+                    Occasion preset
+                  </label>
+                  <button
+                    type="button"
+                    onClick={applySuggestedVibe}
+                    className="text-xs font-medium text-[#B8325C] hover:text-[#8F2144] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  >
+                    Apply suggested vibe
+                  </button>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {RELATIONSHIP_PRESETS.map((preset) => {
                     const active = config.relationship === preset.id;
@@ -386,7 +466,8 @@ export function CreatorStudio({
                   Dodging &ldquo;No&rdquo; button phrases
                 </label>
                 <p className="text-xs text-[#816972] mb-2">
-                  One phrase per line — cycles each time they hover or tap.
+                  Cycles for 30 dodges. After dodge 30, &ldquo;No&rdquo; becomes clickable and
+                  guides them playfully right back to &ldquo;Yes&rdquo;.
                 </p>
                 <textarea
                   id="no-phrases"
@@ -405,18 +486,53 @@ export function CreatorStudio({
           )}
 
           {activeTab === 'theme' && (
-            <div className="space-y-5">
+            <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-semibold text-[#2A1820] tracking-tight">
                   Choose a vibe
                 </h2>
                 <p className="mt-1 text-sm text-[#705A63]">
-                  Every theme updates fonts, button physics, backdrop motion, and confetti colors.
+                  Pick a classic illustrated look or an interactive 3D WebGL scene with live
+                  card tilt.
                 </p>
               </div>
 
-              <div className="space-y-3">
-                {THEME_LIST.map((t) => {
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-semibold text-[#5E4750]">Interactive 3D themes</h3>
+                {THREE_D_THEME_LIST.map((t) => {
+                  const selected = config.theme === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => updateField('theme', t.id)}
+                      className={`w-full text-left flex items-center justify-between gap-4 p-4 rounded-2xl border transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#D94673] bg-[#FFF5F8]'
+                          : 'border-[#EDE2E6] bg-white hover:bg-[#FCF8F9]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#2A1820]">{t.name}</div>
+                        <p className="text-xs text-[#705A63] mt-0.5">{t.tagline}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                        {t.previewSwatches.map((hex, i) => (
+                          <span
+                            key={i}
+                            className="w-5 h-5 rounded-full border border-black/15"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-2.5 pt-4 border-t border-[#F2E9EC]">
+                <h3 className="text-xs font-semibold text-[#5E4750]">Classic 2D themes</h3>
+                {CLASSIC_THEME_LIST.map((t) => {
                   const selected = config.theme === t.id;
                   return (
                     <button
@@ -460,7 +576,6 @@ export function CreatorStudio({
                 </p>
               </div>
 
-              {/* Question media */}
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold text-[#5E4750]">Question screen</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5">
@@ -496,10 +611,7 @@ export function CreatorStudio({
                   })}
                 </div>
                 <div>
-                  <label
-                    htmlFor="custom-q-gif"
-                    className="block text-xs text-[#705A63] mb-1"
-                  >
+                  <label htmlFor="custom-q-gif" className="block text-xs text-[#705A63] mb-1">
                     Custom question GIF URL
                   </label>
                   <input
@@ -527,7 +639,6 @@ export function CreatorStudio({
                 </div>
               </div>
 
-              {/* Celebration media */}
               <div className="space-y-3 pt-5 border-t border-[#F2E9EC]">
                 <h3 className="text-xs font-semibold text-[#5E4750]">Celebration screen</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5">
@@ -563,10 +674,7 @@ export function CreatorStudio({
                   })}
                 </div>
                 <div>
-                  <label
-                    htmlFor="custom-c-gif"
-                    className="block text-xs text-[#705A63] mb-1"
-                  >
+                  <label htmlFor="custom-c-gif" className="block text-xs text-[#705A63] mb-1">
                     Custom celebration GIF URL
                   </label>
                   <input
@@ -603,7 +711,8 @@ export function CreatorStudio({
                   Background music
                 </h2>
                 <p className="mt-1 text-sm text-[#705A63]">
-                  Plays gently after the recipient&apos;s first tap or click, with a floating mute button.
+                  Plays gently after the recipient&apos;s first tap or click, with a floating
+                  mute button.
                 </p>
               </div>
 
@@ -705,9 +814,22 @@ export function CreatorStudio({
                   Share your link
                 </h2>
                 <p className="mt-1 text-sm text-[#705A63]">
-                  Everything is encoded directly in the URL — no account or database needed.
+                  {user
+                    ? 'Saving a tracked link notifies you live the moment they say yes — with their private dodge count.'
+                    : 'Copy a link instantly, or sign in with Google to track replies and hidden dodge attempts.'}
                 </p>
               </div>
+
+              {!user && authReady && (
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#E5D7DC] bg-[#FFF5F8] hover:bg-[#FDEBF0] text-sm font-medium text-[#B8325C] transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" aria-hidden="true" />
+                  Sign in with Google for reply notifications
+                </button>
+              )}
 
               <div>
                 <label
@@ -727,7 +849,8 @@ export function CreatorStudio({
                   />
                 </div>
                 <p className="mt-2 text-xs text-[#7D656E] tabular-nums">
-                  Length: {shareUrl.length} characters · Theme: {config.theme} · Music: {config.musicType}
+                  {shareUrl.length} characters · Theme: {config.theme} ·{' '}
+                  {user ? 'Reply tracking enabled' : 'No tracking (guest link)'}
                 </p>
               </div>
 
@@ -735,7 +858,8 @@ export function CreatorStudio({
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-full bg-[#D94673] hover:bg-[#BF3560] text-white text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                  disabled={savingTracked}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-full bg-[#D94673] hover:bg-[#BF3560] text-white text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {copied ? (
                     <>
@@ -745,7 +869,7 @@ export function CreatorStudio({
                   ) : (
                     <>
                       <Copy className="w-4 h-4" aria-hidden="true" />
-                      Copy Shareable Link
+                      {user ? 'Save & Copy Tracked Link' : 'Copy Shareable Link'}
                     </>
                   )}
                 </button>
@@ -785,6 +909,20 @@ export function CreatorStudio({
               </div>
             </div>
           )}
+
+          {activeTab === 'replies' && (
+            <RepliesPanel
+              user={user}
+              authReady={authReady}
+              proposals={proposals}
+              repliesByCard={repliesByCard}
+              notificationsPerm={notificationsPerm}
+              onSignIn={onSignIn}
+              onSignOut={onSignOut}
+              onEnableNotifications={onEnableNotifications}
+              onNotify={onNotify}
+            />
+          )}
         </section>
 
         {/* Right column: Sticky Live Interactive Stage */}
@@ -793,7 +931,7 @@ export function CreatorStudio({
             <div className="flex items-center gap-2 text-xs text-[#745D66]">
               <span className="font-semibold text-[#3C2831]">Live preview</span>
               <span aria-hidden="true">·</span>
-              <span>Try hovering or tapping &ldquo;No&rdquo;</span>
+              <span>Dodge counts stay hidden from recipients</span>
             </div>
             <button
               type="button"

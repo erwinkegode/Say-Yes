@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react';
 import { ThemeId } from '../types/proposal';
+import { ThreeBackdrop } from './ThreeBackdrop';
 
 interface AmbientBackdropProps {
   themeId: ThemeId;
   scoped?: boolean;
+  celebrating?: boolean;
 }
 
 const HEART_ITEMS = Array.from({ length: 14 }, (_, i) => ({
@@ -59,7 +61,17 @@ const RETRO_BLOCKS = [
   { left: '72%', top: '88%', color: '#C8FF4D', size: 14 },
 ];
 
-export function AmbientBackdrop({ themeId, scoped = false }: AmbientBackdropProps) {
+export function AmbientBackdrop({
+  themeId,
+  scoped = false,
+  celebrating = false,
+}: AmbientBackdropProps) {
+  if (themeId === 'crystal3d' || themeId === 'sunset3d' || themeId === 'arcade3d') {
+    return (
+      <ThreeBackdrop themeId={themeId} scoped={scoped} celebrating={celebrating} />
+    );
+  }
+
   const positionClass = scoped ? 'absolute inset-0' : 'fixed inset-0';
 
   return (

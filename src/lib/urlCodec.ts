@@ -9,6 +9,7 @@ import {
 import { MusicSource, ProposalConfig, RelationshipId, ThemeId } from '../types/proposal';
 
 interface CompactPayload {
+  id?: string; // cardId for reply tracking
   r?: string; // recipientName
   s?: string; // senderName
   rel?: RelationshipId;
@@ -169,7 +170,13 @@ function sanitizeConfig(raw: Partial<CompactPayload>): ProposalConfig {
         .slice(0, 14)
     : [];
 
+  const safeCardId =
+    typeof raw.id === 'string' && /^[a-zA-Z0-9_-]{6,64}$/.test(raw.id)
+      ? raw.id
+      : undefined;
+
   return {
+    cardId: safeCardId,
     recipientName: (raw.r ?? '').trim().slice(0, 60),
     senderName: (raw.s ?? '').trim().slice(0, 60),
     relationship: sanitizeRelationship(raw.rel),
@@ -192,6 +199,10 @@ function sanitizeConfig(raw: Partial<CompactPayload>): ProposalConfig {
 
 export function encodeConfigToQuery(config: ProposalConfig): string {
   const payload: CompactPayload = {
+    id:
+      config.cardId && /^[a-zA-Z0-9_-]{6,64}$/.test(config.cardId)
+        ? config.cardId
+        : undefined,
     r: config.recipientName.trim() || undefined,
     s: config.senderName.trim() || undefined,
     rel: config.relationship,

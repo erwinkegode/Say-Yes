@@ -1,4 +1,12 @@
-export type ThemeId = 'kawaii' | 'midnight' | 'retro' | 'minimal' | 'bestie';
+export type ThemeId =
+  | 'kawaii'
+  | 'midnight'
+  | 'retro'
+  | 'minimal'
+  | 'bestie'
+  | 'crystal3d'
+  | 'sunset3d'
+  | 'arcade3d';
 
 export type RelationshipId =
   | 'valentine'
@@ -41,6 +49,7 @@ export interface RelationshipPreset {
 }
 
 export interface ProposalConfig {
+  cardId?: string;
   recipientName: string;
   senderName: string;
   relationship: RelationshipId;
@@ -60,6 +69,7 @@ export interface ThemeSpec {
   id: ThemeId;
   name: string;
   tagline: string;
+  is3D?: boolean;
   previewSwatches: [string, string, string];
   isDark: boolean;
   displayFontClass: string;

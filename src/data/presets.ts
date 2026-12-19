@@ -245,15 +245,110 @@ export const THEMES: Record<ThemeId, ThemeSpec> = {
     dividerClass: 'border-[#BAE6FD]',
     cornerNoteClass: 'text-[#0369A1]/80 hover:text-[#172554]',
   },
+  crystal3d: {
+    id: 'crystal3d',
+    name: 'Rose Crystal 3D',
+    tagline: 'Orbiting 3D sculpted hearts & brushed gold stardust',
+    is3D: true,
+    previewSwatches: ['#180B1F', '#F472B6', '#F8D486'],
+    isDark: true,
+    displayFontClass: 'font-[var(--font-serif-luxury)]',
+    bodyFontClass: 'font-[var(--font-sans)]',
+    pageBgClass: 'bg-[#160A1C] text-[#FDF2F8]',
+    cardClass:
+      'bg-[#1D0F26]/[0.86] rounded-[26px] border border-[#F9A8D4]/30 shadow-[0_32px_90px_-20px_rgba(244,114,182,0.45)]',
+    mediaFrameClass:
+      'rounded-[18px] bg-[#291536] border border-[#F9A8D4]/25 shadow-[0_0_26px_-10px_rgba(244,114,182,0.42)]',
+    kickerClass: 'text-[#F9A8D4] text-xs font-medium tracking-[0.14em]',
+    headingClass: 'text-[#FFF5FA] font-semibold tracking-normal',
+    bodyTextClass: 'text-[#E7CEE0]',
+    mutedTextClass: 'text-[#C6A2BD]',
+    yesBtnClass:
+      'bg-[#EC4899] hover:bg-[#F472B6] text-white font-semibold rounded-full shadow-[0_12px_28px_-8px_rgba(236,72,153,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F9A8D4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D0F26]',
+    noBtnClass:
+      'bg-[#2D1A3B] hover:bg-[#3A224B] text-[#F1DCEB] font-medium rounded-full border border-[#F9A8D4]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F9A8D4]/50',
+    accentTextClass: 'text-[#F9A8D4]',
+    floatingBtnClass:
+      'bg-[#271535] text-[#FBCFE8] border border-[#F9A8D4]/35 shadow-lg hover:bg-[#361D47]',
+    confettiColors: ['#F472B6', '#F9DF9F', '#FBCFE8', '#C084FC', '#FFFFFF'],
+    dividerClass: 'border-[#F9A8D4]/20',
+    cornerNoteClass: 'text-[#D6B0CC]/80 hover:text-[#FBCFE8]',
+  },
+  sunset3d: {
+    id: 'sunset3d',
+    name: 'Sunset Ribbons 3D',
+    tagline: 'Interactive 3D satin ribbons & warm floating lanterns',
+    is3D: true,
+    previewSwatches: ['#2C1A35', '#FB923C', '#FDE68A'],
+    isDark: true,
+    displayFontClass: 'font-[var(--font-kawaii)]',
+    bodyFontClass: 'font-[var(--font-sans)]',
+    pageBgClass: 'bg-[#281730] text-[#FFF7ED]',
+    cardClass:
+      'bg-[#2A1931]/[0.86] rounded-[28px] border border-[#FDBA74]/30 shadow-[0_32px_90px_-20px_rgba(251,146,60,0.42)]',
+    mediaFrameClass:
+      'rounded-[20px] bg-[#3B2340] border border-[#FDBA74]/25 shadow-[0_0_24px_-10px_rgba(251,146,60,0.38)]',
+    kickerClass: 'text-[#FDBA74] text-xs font-semibold tracking-[0.12em]',
+    headingClass: 'text-[#FFF7ED] font-semibold tracking-tight',
+    bodyTextClass: 'text-[#F2DAC4]',
+    mutedTextClass: 'text-[#CFA990]',
+    yesBtnClass:
+      'bg-[#F97316] hover:bg-[#FB923C] text-white font-semibold rounded-full shadow-[0_12px_28px_-8px_rgba(249,115,22,0.72)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE68A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2A1931]',
+    noBtnClass:
+      'bg-[#3F2644] hover:bg-[#4E2F54] text-[#FCE7D2] font-medium rounded-full border border-[#FDBA74]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBA74]/50',
+    accentTextClass: 'text-[#FDBA74]',
+    floatingBtnClass:
+      'bg-[#3A223F] text-[#FED7AA] border border-[#FDBA74]/35 shadow-lg hover:bg-[#4A2C50]',
+    confettiColors: ['#FB923C', '#FDE68A', '#F472B6', '#FDA4AF', '#FFFFFF'],
+    dividerClass: 'border-[#FDBA74]/20',
+    cornerNoteClass: 'text-[#E1BA9F]/80 hover:text-[#FED7AA]',
+  },
+  arcade3d: {
+    id: 'arcade3d',
+    name: 'Cosmic Arcade 3D',
+    tagline: 'Neon horizon grid with tumbling 3D prism satellites',
+    is3D: true,
+    previewSwatches: ['#0B1330', '#22D3EE', '#F43F5E'],
+    isDark: true,
+    displayFontClass: 'font-[var(--font-pixel)]',
+    bodyFontClass: 'font-[var(--font-sans)]',
+    pageBgClass: 'bg-[#0C1330] text-[#EFF6FF]',
+    cardClass:
+      'bg-[#101A3D]/[0.90] rounded-none border-[3px] border-[#38BDF8] shadow-[8px_8px_0_0_#F43F5E]',
+    mediaFrameClass:
+      'rounded-none bg-[#172452] border-[2px] border-[#22D3EE] shadow-[4px_4px_0_0_#FACC15]',
+    kickerClass: 'text-[#67E8F9] text-xs font-bold tracking-[0.08em]',
+    headingClass: 'text-[#F8FAFC] leading-snug tracking-tight',
+    bodyTextClass: 'text-[#CBD5E1]',
+    mutedTextClass: 'text-[#94A3B8]',
+    yesBtnClass:
+      'bg-[#F43F5E] hover:bg-[#FB7185] text-white font-bold rounded-none border-[2px] border-[#FFFFFF] shadow-[4px_4px_0_0_#22D3EE] active:translate-x-[2px] active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]',
+    noBtnClass:
+      'bg-[#1E293B] hover:bg-[#334155] text-[#E2E8F0] font-bold rounded-none border-[2px] border-[#38BDF8] shadow-[4px_4px_0_0_#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]',
+    accentTextClass: 'text-[#67E8F9]',
+    floatingBtnClass:
+      'bg-[#15224D] text-[#67E8F9] border-[2px] border-[#38BDF8] shadow-lg hover:bg-[#1E2F66]',
+    confettiColors: ['#22D3EE', '#F43F5E', '#FACC15', '#A78BFA', '#FFFFFF'],
+    dividerClass: 'border-[#38BDF8]/25',
+    cornerNoteClass: 'text-[#7DD3FC]/80 hover:text-white',
+  },
 };
 
-export const THEME_LIST: ThemeSpec[] = [
+export const CLASSIC_THEME_LIST: ThemeSpec[] = [
   THEMES.kawaii,
   THEMES.midnight,
   THEMES.retro,
   THEMES.minimal,
   THEMES.bestie,
 ];
+
+export const THREE_D_THEME_LIST: ThemeSpec[] = [
+  THEMES.crystal3d,
+  THEMES.sunset3d,
+  THEMES.arcade3d,
+];
+
+export const THEME_LIST: ThemeSpec[] = [...CLASSIC_THEME_LIST, ...THREE_D_THEME_LIST];
 
 export const RELATIONSHIP_PRESETS: RelationshipPreset[] = [
   {

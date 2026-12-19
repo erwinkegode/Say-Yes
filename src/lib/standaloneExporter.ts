@@ -1,6 +1,5 @@
 import { ProposalConfig } from '../types/proposal';
 
-// Safely inline local generated asset images into base64 data URIs when exporting standalone HTML
 async function maybeInlineLocalImage(url: string): Promise<string> {
   if (!url.startsWith('/src/assets/')) return url;
   try {
@@ -83,284 +82,106 @@ export async function generateStandaloneHtml(config: ProposalConfig): Promise<st
   <script>
     const BAKED = ${escapeJsonForScript(bakedConfig)};
     const THEMES = {
-      kawaii: {
-        bg: 'bg-gradient-to-br from-[#FFF4F7] via-[#FFE6EE] to-[#FFF0F6] text-[#4A2533]',
-        card: 'bg-white/95 rounded-[28px] border border-[#F8CBD9] shadow-2xl',
-        frame: 'rounded-[22px] bg-[#FFF4F7] border border-[#F9D8E2]',
-        heading: 'font-kawaii text-[#431F2C]',
-        kicker: 'text-[#B8436A]',
-        body: 'font-kawaii-body text-[#6D3B4D]',
-        yes: 'bg-[#E14D79] hover:bg-[#CC3A66] text-white rounded-full shadow-lg font-semibold',
-        no: 'bg-[#FFF0F4] hover:bg-[#FDE2EA] text-[#8A445C] rounded-full border border-[#F2C3D2] font-semibold',
-        confetti: ['#E14D79', '#FF8FB1', '#FFD1DC', '#FFB703', '#FFFFFF'],
-        fx: 'hearts'
-      },
-      midnight: {
-        bg: 'bg-[#140C1E] text-[#F7ECF2]',
-        card: 'bg-[#1F132E]/95 rounded-[26px] border border-[#F25F8B]/30 shadow-2xl',
-        frame: 'rounded-[18px] bg-[#2B1B3D] border border-[#F25F8B]/25',
-        heading: 'font-luxury text-[#FFF4F8]',
-        kicker: 'text-[#F59AB7]',
-        body: 'text-[#DEC8D5]',
-        yes: 'bg-[#E6497A] hover:bg-[#F25F8B] text-white rounded-full shadow-lg font-semibold',
-        no: 'bg-[#2D1D40] text-[#EAD8E4] rounded-full border border-[#F25F8B]/30 font-medium',
-        confetti: ['#F25F8B', '#F9C6D6', '#F4C95D', '#C084FC', '#FFFFFF'],
-        fx: 'stars'
-      },
-      retro: {
-        bg: 'bg-[#EEF3FF] retro-grid text-[#111827]',
-        card: 'bg-white border-[3px] border-[#111827] shadow-[8px_8px_0_0_#1D4ED8]',
-        frame: 'bg-[#FFF59D] border-[3px] border-[#111827] shadow-[4px_4px_0_0_#FF3B9A]',
-        heading: 'font-pixel text-[#111827]',
-        kicker: 'text-[#1D4ED8] font-bold',
-        body: 'text-[#283244] font-medium',
-        yes: 'bg-[#FF3B9A] text-white border-[3px] border-[#111827] shadow-[4px_4px_0_0_#111827] font-bold',
-        no: 'bg-[#C8FF4D] text-[#111827] border-[3px] border-[#111827] shadow-[4px_4px_0_0_#111827] font-bold',
-        confetti: ['#FF3B9A', '#1D4ED8', '#C8FF4D', '#FFEB3B', '#111827'],
-        fx: 'none'
-      },
-      minimal: {
-        bg: 'bg-gradient-to-b from-[#FAF7F0] to-[#F3EEE2] text-[#2C251C]',
-        card: 'bg-[#FFFDF9] rounded-[12px] border border-[#DDD1B8] shadow-xl',
-        frame: 'rounded-[8px] bg-[#F7F2E7] border border-[#E6DAC2]',
-        heading: 'font-luxury text-[#241E16]',
-        kicker: 'text-[#8F6B2D]',
-        body: 'text-[#524637]',
-        yes: 'bg-[#2C251C] text-[#FAF7F0] rounded-full font-medium',
-        no: 'bg-transparent text-[#5F503C] rounded-full border border-[#CBBBA0] font-medium',
-        confetti: ['#C59E55', '#E8D5B5', '#2C251C', '#F2E7D3', '#B08943'],
-        fx: 'petals'
-      },
-      bestie: {
-        bg: 'bg-gradient-to-br from-[#FFF5B8] via-[#FEFCE8] to-[#D8F0FF] text-[#172554]',
-        card: 'bg-white/95 rounded-[26px] border-2 border-[#7DD3FC] shadow-2xl',
-        frame: 'rounded-[20px] bg-[#FFFBEB] border border-[#FDE68A]',
-        heading: 'font-kawaii text-[#172554]',
-        kicker: 'text-[#0369A1]',
-        body: 'text-[#334155]',
-        yes: 'bg-[#0284C7] text-white rounded-2xl shadow-lg font-semibold',
-        no: 'bg-[#FEF3C7] text-[#92400E] rounded-2xl border border-[#FCD34D] font-semibold',
-        confetti: ['#0284C7', '#FACC15', '#FB7185', '#34D399', '#FFFFFF'],
-        fx: 'party'
-      }
+      kawaii: { bg: 'bg-gradient-to-br from-[#FFF4F7] via-[#FFE6EE] to-[#FFF0F6] text-[#4A2533]', card: 'bg-white/95 rounded-[28px] border border-[#F8CBD9] shadow-2xl', frame: 'rounded-[22px] bg-[#FFF4F7] border border-[#F9D8E2]', heading: 'font-kawaii text-[#431F2C]', kicker: 'text-[#B8436A]', body: 'font-kawaii-body text-[#6D3B4D]', yes: 'bg-[#E14D79] hover:bg-[#CC3A66] text-white rounded-full shadow-lg font-semibold', no: 'bg-[#FFF0F4] hover:bg-[#FDE2EA] text-[#8A445C] rounded-full border border-[#F2C3D2] font-semibold', confetti: ['#E14D79', '#FF8FB1', '#FFD1DC', '#FFB703', '#FFFFFF'], fx: 'hearts', tilt: false },
+      midnight: { bg: 'bg-[#140C1E] text-[#F7ECF2]', card: 'bg-[#1F132E]/95 rounded-[26px] border border-[#F25F8B]/30 shadow-2xl', frame: 'rounded-[18px] bg-[#2B1B3D] border border-[#F25F8B]/25', heading: 'font-luxury text-[#FFF4F8]', kicker: 'text-[#F59AB7]', body: 'text-[#DEC8D5]', yes: 'bg-[#E6497A] hover:bg-[#F25F8B] text-white rounded-full shadow-lg font-semibold', no: 'bg-[#2D1D40] text-[#EAD8E4] rounded-full border border-[#F25F8B]/30 font-medium', confetti: ['#F25F8B', '#F9C6D6', '#F4C95D', '#C084FC', '#FFFFFF'], fx: 'stars', tilt: false },
+      retro: { bg: 'bg-[#EEF3FF] retro-grid text-[#111827]', card: 'bg-white border-[3px] border-[#111827] shadow-[8px_8px_0_0_#1D4ED8]', frame: 'bg-[#FFF59D] border-[3px] border-[#111827] shadow-[4px_4px_0_0_#FF3B9A]', heading: 'font-pixel text-[#111827]', kicker: 'text-[#1D4ED8] font-bold', body: 'text-[#283244] font-medium', yes: 'bg-[#FF3B9A] text-white border-[3px] border-[#111827] shadow-[4px_4px_0_0_#111827] font-bold', no: 'bg-[#C8FF4D] text-[#111827] border-[3px] border-[#111827] shadow-[4px_4px_0_0_#111827] font-bold', confetti: ['#FF3B9A', '#1D4ED8', '#C8FF4D', '#FFEB3B', '#111827'], fx: 'none', tilt: false },
+      minimal: { bg: 'bg-gradient-to-b from-[#FAF7F0] to-[#F3EEE2] text-[#2C251C]', card: 'bg-[#FFFDF9] rounded-[12px] border border-[#DDD1B8] shadow-xl', frame: 'rounded-[8px] bg-[#F7F2E7] border border-[#E6DAC2]', heading: 'font-luxury text-[#241E16]', kicker: 'text-[#8F6B2D]', body: 'text-[#524637]', yes: 'bg-[#2C251C] text-[#FAF7F0] rounded-full font-medium', no: 'bg-transparent text-[#5F503C] rounded-full border border-[#CBBBA0] font-medium', confetti: ['#C59E55', '#E8D5B5', '#2C251C', '#F2E7D3', '#B08943'], fx: 'petals', tilt: false },
+      bestie: { bg: 'bg-gradient-to-br from-[#FFF5B8] via-[#FEFCE8] to-[#D8F0FF] text-[#172554]', card: 'bg-white/95 rounded-[26px] border-2 border-[#7DD3FC] shadow-2xl', frame: 'rounded-[20px] bg-[#FFFBEB] border border-[#FDE68A]', heading: 'font-kawaii text-[#172554]', kicker: 'text-[#0369A1]', body: 'text-[#334155]', yes: 'bg-[#0284C7] text-white rounded-2xl shadow-lg font-semibold', no: 'bg-[#FEF3C7] text-[#92400E] rounded-2xl border border-[#FCD34D] font-semibold', confetti: ['#0284C7', '#FACC15', '#FB7185', '#34D399', '#FFFFFF'], fx: 'party', tilt: false },
+      crystal3d: { bg: 'bg-[radial-gradient(circle_at_20%_20%,#3B143D_0%,#160A1C_60%)] text-[#FDF2F8]', card: 'bg-[#1D0F26]/90 rounded-[26px] border border-[#F9A8D4]/30 shadow-2xl', frame: 'rounded-[18px] bg-[#291536] border border-[#F9A8D4]/25', heading: 'font-luxury text-[#FFF5FA]', kicker: 'text-[#F9A8D4]', body: 'text-[#E7CEE0]', yes: 'bg-[#EC4899] text-white rounded-full font-semibold shadow-lg', no: 'bg-[#2D1A3B] text-[#F1DCEB] rounded-full border border-[#F9A8D4]/30 font-medium', confetti: ['#F472B6', '#F9DF9F', '#FBCFE8', '#C084FC', '#FFFFFF'], fx: 'stars', tilt: true },
+      sunset3d: { bg: 'bg-[radial-gradient(circle_at_75%_25%,#7C2D12_0%,#281730_65%)] text-[#FFF7ED]', card: 'bg-[#2A1931]/90 rounded-[28px] border border-[#FDBA74]/30 shadow-2xl', frame: 'rounded-[20px] bg-[#3B2340] border border-[#FDBA74]/25', heading: 'font-kawaii text-[#FFF7ED]', kicker: 'text-[#FDBA74]', body: 'text-[#F2DAC4]', yes: 'bg-[#F97316] text-white rounded-full font-semibold shadow-lg', no: 'bg-[#3F2644] text-[#FCE7D2] rounded-full border border-[#FDBA74]/30 font-medium', confetti: ['#FB923C', '#FDE68A', '#F472B6', '#FDA4AF', '#FFFFFF'], fx: 'petals', tilt: true },
+      arcade3d: { bg: 'bg-[#0C1330] text-[#EFF6FF]', card: 'bg-[#101A3D]/95 border-[3px] border-[#38BDF8] shadow-[8px_8px_0_0_#F43F5E]', frame: 'bg-[#172452] border-[2px] border-[#22D3EE]', heading: 'font-pixel text-[#F8FAFC]', kicker: 'text-[#67E8F9]', body: 'text-[#CBD5E1]', yes: 'bg-[#F43F5E] text-white border-[2px] border-white font-bold', no: 'bg-[#1E293B] text-[#E2E8F0] border-[2px] border-[#38BDF8] font-bold', confetti: ['#22D3EE', '#F43F5E', '#FACC15', '#A78BFA', '#FFFFFF'], fx: 'stars', tilt: true }
     };
+    const CONFIRM_STEPS = [
+      { k: 'Whoa, you caught it!', t: 'Are you sure?', b: 'Thirty heroic dodges later, you finally pinned down the button. Really sure?', y: 'Actually, Yes!', c: 'Yes, I am sure' },
+      { k: 'Double-check', t: 'Confirm your pick', b: 'Just verifying before we break the news to the mascot.', y: 'Switch to Yes', c: 'Confirm "No"' },
+      { k: 'Hold on', t: 'Think of the perks', b: 'Side effects of saying no may include missing great laughs and snacks.', y: 'Save the perks (Yes)', c: 'Still want "No"' },
+      { k: 'Honesty check', t: 'Final gut feeling?', b: 'Zero overthinking — are you really rejecting this masterpiece?', y: 'Caught me — Yes!', c: 'Triple-confirm "No"' },
+      { k: 'Plot twist', t: 'Read the fine print', b: 'Clicking below says "No" to ever saying no to: ' + BAKED.question, y: 'Okay fine, Yes!', c: 'Agree to fine print' },
+      { k: 'Double negative!', t: 'Wait — that means Yes!', b: 'So back to the real question: ' + BAKED.question, y: 'Yes!!', c: 'No... wait, Yes!', both: true }
+    ];
 
-    function parseQueryConfig() {
-      const p = new URLSearchParams(window.location.search).get('p');
-      if (!p) return BAKED;
-      try {
-        const b64 = p.replace(/-/g, '+').replace(/_/g, '/');
-        const json = decodeURIComponent(escape(atob(b64 + '='.repeat((4 - b64.length % 4) % 4))));
-        const d = JSON.parse(json);
-        return {
-          ...BAKED,
-          recipientName: d.r ?? BAKED.recipientName,
-          senderName: d.s ?? BAKED.senderName,
-          question: d.q ?? BAKED.question,
-          celebrationTitle: d.ct ?? BAKED.celebrationTitle,
-          celebrationNote: d.cn ?? BAKED.celebrationNote,
-          yesLabel: d.y ?? BAKED.yesLabel,
-          noPhrases: Array.isArray(d.np) && d.np.length ? d.np : BAKED.noPhrases,
-          theme: THEMES[d.t] ? d.t : BAKED.theme,
-          questionGif: d.qg && /^https?:|^data:image\\//.test(d.qg) ? d.qg : BAKED.questionGif,
-          celebrationGif: d.cg && /^https?:|^data:image\\//.test(d.cg) ? d.cg : BAKED.celebrationGif,
-          musicType: d.mt ?? BAKED.musicType,
-          customAudioUrl: d.au ?? BAKED.customAudioUrl
-        };
-      } catch {
-        return BAKED;
-      }
-    }
-
-    const cfg = parseQueryConfig();
+    const cfg = BAKED;
     const theme = THEMES[cfg.theme] || THEMES.kawaii;
     const root = document.getElementById('root');
     root.className = 'relative min-h-screen w-full overflow-hidden flex items-center justify-center p-5 ' + theme.bg;
-
-    // Ambient backdrop
-    const fxLayer = document.createElement('div');
-    fxLayer.className = 'pointer-events-none fixed inset-0 overflow-hidden z-0';
-    if (theme.fx === 'hearts') {
-      for (let i = 0; i < 14; i++) {
-        const el = document.createElement('span');
-        el.textContent = i % 2 ? '♥' : '♡';
-        el.className = 'absolute -bottom-8 text-[#E14D79]/40 anim-float';
-        el.style.cssText = 'left:' + (i * 7.2) + '%;font-size:' + (16 + (i % 4) * 7) + 'px;--d:' + (10 + (i % 5) * 2.5) + 's;--dl:' + (i * -1.4) + 's;';
-        fxLayer.appendChild(el);
-      }
-    } else if (theme.fx === 'stars') {
-      for (let i = 0; i < 32; i++) {
-        const el = document.createElement('span');
-        el.className = 'absolute rounded-full bg-[#FCE7F3] anim-twinkle';
-        const sz = 2 + (i % 3);
-        el.style.cssText = 'left:' + ((i * 29) % 100) + '%;top:' + ((i * 19) % 100) + '%;width:' + sz + 'px;height:' + sz + 'px;--d:' + (2.5 + (i % 4)) + 's;--dl:' + (i * -0.5) + 's;';
-        fxLayer.appendChild(el);
-      }
-    } else if (theme.fx === 'petals') {
-      for (let i = 0; i < 12; i++) {
-        const el = document.createElement('span');
-        el.className = 'absolute -top-6 rounded-full bg-[#D8BC87]/45 anim-petal';
-        el.style.cssText = 'left:' + (i * 8.5) + '%;width:10px;height:14px;--d:' + (12 + (i % 4) * 3) + 's;--dl:' + (i * -1.7) + 's;';
-        fxLayer.appendChild(el);
-      }
-    } else if (theme.fx === 'party') {
-      const icons = ['🎉', '🎈', '✨', '🎊', '⭐', '💛'];
-      for (let i = 0; i < 12; i++) {
-        const el = document.createElement('span');
-        el.textContent = icons[i % icons.length];
-        el.className = 'absolute opacity-70 anim-bob';
-        el.style.cssText = 'left:' + ((i * 17 + 4) % 92) + '%;top:' + ((i * 23 + 6) % 90) + '%;font-size:' + (18 + (i % 3) * 6) + 'px;';
-        fxLayer.appendChild(el);
-      }
-    }
-    root.appendChild(fxLayer);
-
-    // Simple gentle Web Audio synth
-    let audioCtx = null, synthTimer = null, isMuted = cfg.musicType === 'none', started = false;
-    function startAudio() {
-      if (isMuted || cfg.musicType === 'none') return;
-      if (cfg.musicType === 'mp3' && cfg.customAudioUrl) {
-        let a = document.getElementById('bg-mp3');
-        if (!a) {
-          a = document.createElement('audio');
-          a.id = 'bg-mp3'; a.src = cfg.customAudioUrl; a.loop = true;
-          document.body.appendChild(a);
-        }
-        a.play().catch(() => {});
-        return;
-      }
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      if (synthTimer) return;
-      const seq = cfg.musicType === 'piano' ? [65,69,72,64,67,71,62,65,69,60,64,67]
-                : cfg.musicType === 'lofi' ? [72,76,74,72,69,72,76,79,76,74,71,72]
-                : cfg.musicType === 'harp' ? [60,64,67,71,74,79,57,60,64,67,72,76]
-                : [76,79,84,79,74,79,83,79,72,76,81,76];
-      let step = 0;
-      const play = () => {
-        if (isMuted || !audioCtx) return;
-        const m = seq[step++ % seq.length];
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = cfg.musicType === 'piano' ? 'triangle' : 'sine';
-        o.frequency.setValueAtTime(440 * Math.pow(2, (m - 69) / 12), audioCtx.currentTime);
-        g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + 0.95);
-      };
-      play();
-      synthTimer = setInterval(play, cfg.musicType === 'lofi' ? 420 : 520);
-    }
-    function stopAudio() {
-      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-      const a = document.getElementById('bg-mp3');
-      if (a) a.pause();
-    }
-
-    if (cfg.musicType !== 'none' && cfg.musicType !== 'embed') {
-      const mBtn = document.createElement('button');
-      mBtn.className = 'fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-white/90 text-slate-800 border border-black/10 shadow-lg flex items-center justify-center text-lg';
-      mBtn.setAttribute('aria-label', 'Toggle music');
-      mBtn.textContent = isMuted ? '🔇' : '♪';
-      mBtn.onclick = () => {
-        isMuted = !isMuted;
-        mBtn.textContent = isMuted ? '🔇' : '♪';
-        if (isMuted) stopAudio(); else startAudio();
-      };
-      document.body.appendChild(mBtn);
-      window.addEventListener('pointerdown', () => {
-        if (!started) { started = true; startAudio(); }
-      }, { once: true });
-    }
-
-    // Proposal card
     const card = document.createElement('main');
-    card.className = 'relative z-10 w-full max-w-md p-6 sm:p-8 text-center ' + theme.card;
+    card.className = 'relative z-10 w-full max-w-md p-6 sm:p-8 text-center transition-transform duration-150 ' + theme.card;
     root.appendChild(card);
 
-    let attempts = 0, noBtn = null, yesBtn = null;
-    function fireConfetti() {
-      if (typeof confetti !== 'function') return;
-      confetti({ particleCount: 110, spread: 78, origin: { y: 0.6 }, colors: theme.confetti });
-      setTimeout(() => confetti({ particleCount: 65, angle: 60, spread: 62, origin: { x: 0, y: 0.65 }, colors: theme.confetti }), 240);
-      setTimeout(() => confetti({ particleCount: 65, angle: 120, spread: 62, origin: { x: 1, y: 0.65 }, colors: theme.confetti }), 380);
+    if (theme.tilt) {
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        card.style.transform = 'perspective(1000px) rotateX(' + (-ny * 4).toFixed(2) + 'deg) rotateY(' + (nx * 5).toFixed(2) + 'deg)';
+      });
     }
 
-    function escapeText(s) {
-      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    let attempts = 0, noBtn = null, yesBtn = null;
+    const escapeText = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const fireConfetti = () => {
+      if (typeof confetti !== 'function') return;
+      confetti({ particleCount: 110, spread: 78, origin: { y: 0.6 }, colors: theme.confetti });
+    };
+
+    function renderConfirm(idx) {
+      const step = CONFIRM_STEPS[idx];
+      card.innerHTML =
+        '<div class="mx-auto w-44 h-44 overflow-hidden mb-5 ' + theme.frame + '"><img src="' + escapeText(cfg.questionGif) + '" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover anim-bob" /></div>' +
+        '<p class="text-xs font-semibold mb-1 ' + theme.kicker + '">' + escapeText(step.k) + '</p>' +
+        '<h1 class="text-2xl font-semibold mb-3 ' + theme.heading + '">' + escapeText(step.t) + '</h1>' +
+        '<p class="text-sm leading-relaxed mb-6 ' + theme.body + '">' + escapeText(step.b) + '</p>' +
+        '<div class="flex flex-col sm:flex-row justify-center gap-3">' +
+          '<button id="c-yes" class="px-6 py-3 min-h-[46px] ' + theme.yes + '">' + escapeText(step.y) + '</button>' +
+          '<button id="c-next" class="px-5 py-3 min-h-[46px] ' + (step.both ? theme.yes : theme.no) + '">' + escapeText(step.c) + '</button>' +
+        '</div>';
+      document.getElementById('c-yes').onclick = () => { renderCelebrate(); fireConfetti(); };
+      document.getElementById('c-next').onclick = () => {
+        if (step.both || idx >= CONFIRM_STEPS.length - 1) { renderCelebrate(); fireConfetti(); }
+        else renderConfirm(idx + 1);
+      };
     }
 
     function renderQuestion() {
       attempts = 0;
       card.innerHTML =
-        '<div class="mx-auto w-56 h-56 sm:w-64 sm:h-64 overflow-hidden mb-5 ' + theme.frame + '">' +
-          '<img src="' + escapeText(cfg.questionGif) + '" alt="Proposal illustration" referrerpolicy="no-referrer" class="w-full h-full object-cover anim-bob" />' +
-        '</div>' +
+        '<div class="mx-auto w-56 h-56 overflow-hidden mb-5 ' + theme.frame + '"><img src="' + escapeText(cfg.questionGif) + '" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover anim-bob" /></div>' +
         (cfg.recipientName ? '<p class="text-sm font-medium mb-1 ' + theme.kicker + '">For ' + escapeText(cfg.recipientName) + '</p>' : '') +
         '<h1 class="text-2xl sm:text-3xl font-semibold leading-tight mb-6 ' + theme.heading + '">' + escapeText(cfg.question) + '</h1>' +
         '<div class="flex flex-wrap items-center justify-center gap-3 min-h-[56px]">' +
           '<button id="yes-btn" class="px-7 py-3 min-h-[46px] transition-transform duration-200 ' + theme.yes + '">' + escapeText(cfg.yesLabel || 'Yes!') + '</button>' +
           '<button id="no-btn" class="px-6 py-3 min-h-[46px] transition-transform duration-150 ' + theme.no + '">' + escapeText(cfg.noPhrases[0] || 'No') + '</button>' +
         '</div>';
-
       yesBtn = document.getElementById('yes-btn');
       noBtn = document.getElementById('no-btn');
-
       const dodge = () => {
         attempts++;
-        const scale = Math.min(1 + attempts * 0.1, 1.85);
-        yesBtn.style.transform = 'scale(' + scale.toFixed(2) + ')';
-        const phrase = cfg.noPhrases[attempts % cfg.noPhrases.length] || 'Are you sure?';
-        noBtn.textContent = phrase;
-        if (noBtn.parentElement !== document.body) {
-          document.body.appendChild(noBtn);
-          noBtn.style.position = 'fixed';
-          noBtn.style.zIndex = '40';
+        if (attempts >= 30) {
+          if (noBtn.parentElement === document.body) card.querySelector('div.flex').appendChild(noBtn);
+          noBtn.style.position = ''; noBtn.style.left = ''; noBtn.style.top = '';
+          noBtn.textContent = 'Fine... No';
+          return;
         }
-        const rect = noBtn.getBoundingClientRect();
-        const yRect = yesBtn.getBoundingClientRect();
-        const pad = 20;
-        const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
-        const maxY = Math.max(pad, window.innerHeight - rect.height - pad - 56);
-        let nx = pad, ny = pad;
-        for (let i = 0; i < 30; i++) {
-          nx = pad + Math.random() * Math.max(10, maxX - pad);
-          ny = pad + Math.random() * Math.max(10, maxY - pad);
-          const overlap = !(nx + rect.width < yRect.left - 18 || nx > yRect.right + 18 || ny + rect.height < yRect.top - 18 || ny > yRect.bottom + 18);
-          if (!overlap) break;
-        }
-        noBtn.style.left = nx + 'px';
-        noBtn.style.top = ny + 'px';
+        yesBtn.style.transform = 'scale(' + Math.min(1 + Math.min(attempts, 12) * 0.065, 1.78).toFixed(2) + ')';
+        noBtn.textContent = cfg.noPhrases[attempts % cfg.noPhrases.length] || 'Are you sure?';
+        if (noBtn.parentElement !== document.body) { document.body.appendChild(noBtn); noBtn.style.position = 'fixed'; noBtn.style.zIndex = '40'; }
+        const r = noBtn.getBoundingClientRect();
+        noBtn.style.left = (20 + Math.random() * Math.max(10, window.innerWidth - r.width - 40)) + 'px';
+        noBtn.style.top = (24 + Math.random() * Math.max(10, window.innerHeight - r.height - 90)) + 'px';
       };
-
-      noBtn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') dodge(); });
-      noBtn.addEventListener('click', (e) => { e.preventDefault(); dodge(); });
-      yesBtn.addEventListener('click', () => {
-        if (noBtn && noBtn.parentElement === document.body) noBtn.remove();
-        renderCelebrate();
-        fireConfetti();
-      });
+      noBtn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && attempts < 30) dodge(); });
+      noBtn.addEventListener('click', (e) => { e.preventDefault(); if (attempts >= 30) renderConfirm(0); else dodge(); });
+      yesBtn.addEventListener('click', () => { if (noBtn.parentElement === document.body) noBtn.remove(); renderCelebrate(); fireConfetti(); });
     }
 
     function renderCelebrate() {
-      const attemptLine = attempts === 0
-        ? '0 tries to say no — an instant yes!'
-        : 'After ' + attempts + (attempts === 1 ? ' playful attempt' : ' playful attempts') + ' to click No, love still won.';
       card.innerHTML =
-        '<div class="mx-auto w-56 h-56 sm:w-64 sm:h-64 overflow-hidden mb-5 ' + theme.frame + '">' +
-          '<img src="' + escapeText(cfg.celebrationGif) + '" alt="Celebration illustration" referrerpolicy="no-referrer" class="w-full h-full object-cover anim-bob" />' +
-        '</div>' +
+        '<div class="mx-auto w-56 h-56 overflow-hidden mb-5 ' + theme.frame + '"><img src="' + escapeText(cfg.celebrationGif) + '" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover anim-bob" /></div>' +
         '<h1 class="text-2xl sm:text-3xl font-semibold leading-tight mb-3 ' + theme.heading + '">' + escapeText(cfg.celebrationTitle) + '</h1>' +
         '<p class="text-base leading-relaxed mb-5 ' + theme.body + '">' + escapeText(cfg.celebrationNote) + '</p>' +
         (cfg.senderName ? '<p class="text-sm font-medium mb-4 ' + theme.kicker + '">— ' + escapeText(cfg.senderName) + '</p>' : '') +
-        '<p class="text-xs pt-4 border-t border-black/10 mb-5 opacity-80">' + escapeText(attemptLine) + '</p>' +
-        '<div class="flex items-center justify-center gap-3">' +
-          '<button id="replay-confetti" class="px-5 py-2.5 text-sm ' + theme.yes + '">Replay Confetti</button>' +
-          '<button id="replay-card" class="px-5 py-2.5 text-sm ' + theme.no + '">Ask Again</button>' +
-        '</div>';
-      document.getElementById('replay-confetti').onclick = fireConfetti;
-      document.getElementById('replay-card').onclick = renderQuestion;
+        '<div class="flex justify-center gap-3"><button id="rc" class="px-5 py-2.5 text-sm ' + theme.yes + '">Replay Confetti</button><button id="ra" class="px-5 py-2.5 text-sm ' + theme.no + '">Ask Again</button></div>';
+      document.getElementById('rc').onclick = fireConfetti;
+      document.getElementById('ra').onclick = renderQuestion;
     }
 
     renderQuestion();

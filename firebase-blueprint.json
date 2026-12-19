@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "Proposal": {
+      "title": "Proposal",
+      "description": "A creator-owned shareable proposal card record used to track recipient replies and hidden dodge statistics.",
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique URL-safe identifier embedded inside the shared proposal URL."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the creator who owns this proposal."
+        },
+        "recipientName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional name of the recipient."
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional name of the sender."
+        },
+        "relationship": {
+          "type": "string",
+          "enum": ["valentine", "girlfriend", "boyfriend", "bestie", "husband", "wife", "custom"],
+          "description": "Occasion category of the proposal."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Main question displayed to the recipient."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["kawaii", "midnight", "retro", "minimal", "bestie", "crystal3d", "sunset3d", "arcade3d"],
+          "description": "Visual theme identifier selected for the card."
+        },
+        "shareUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Encoded shareable URL generated for the recipient."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the tracked proposal was created."
+        }
+      },
+      "required": ["cardId", "ownerId", "recipientName", "senderName", "relationship", "question", "theme", "shareUrl", "createdAt"]
+    },
+    "ProposalReply": {
+      "title": "ProposalReply",
+      "description": "An immutable reply submitted by a recipient after accepting a proposal, storing hidden dodge attempts and post-30-dodge confirmation rounds.",
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier matching the parent proposal card."
+        },
+        "answer": {
+          "type": "string",
+          "enum": ["yes"],
+          "description": "Final accepted answer."
+        },
+        "dodgeCount": {
+          "type": "number",
+          "description": "Hidden count of how many times the recipient attempted to dodge the No button (0 to 500)."
+        },
+        "confirmationRounds": {
+          "type": "number",
+          "description": "How many post-30-dodge confirmation questions the recipient clicked through (0 to 50)."
+        },
+        "repliedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the recipient said Yes."
+        }
+      },
+      "required": ["cardId", "answer", "dodgeCount", "confirmationRounds", "repliedAt"]
+    }
+  },
+  "firestore": {
+    "/proposals/{cardId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Creator-owned proposal cards for tracking replies and live notifications."
+    },
+    "/proposals/{cardId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/ProposalReply" },
+      "description": "Immutable recipient replies attached to an existing proposal card; readable only by the proposal owner."
+    }
+  }
+}
